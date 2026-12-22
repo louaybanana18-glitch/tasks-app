@@ -1,0 +1,25 @@
+{
+  "name": "مُشخّص السيارات الألمانية الشامل",
+  "short_name": "ألماني OBD",
+  "description": "تشخيص بالصوت وسكانار OBD2 وصورة الطابلوه وملفات الصيانة للسيارات الألمانية",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192/0b1120/3b82f6?text=DE",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512/0b1120/3b82f6?text=DE",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
