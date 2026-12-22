@@ -1301,21 +1301,19 @@ document.addEventListener("click", (e) => {
           writeReports(Array.from(map.values()));
         } catch {
           alert("ملف JSON غير صالح أو لا يطابق صيغة التقارير");
-        } finally {
-          input.value = "";
-        }
-      });
 
-      exportBtn.insertAdjacentElement("afterend", importBtn);
-      importBtn.insertAdjacentElement("afterend", input);
+    } finally {
+      input.value = "";
     }
+  });
 
-    if (typeof updateCounter === "function") updateCounter();
-  };
+  exportBtn.insertAdjacentElement("afterend", importBtn);
+  importBtn.insertAdjacentElement("afterend", input);
+};
 
-  const obs = new MutationObserver(ensureImportAndCounter);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  ensureImportAndCounter();
+const obs = new MutationObserver(ensureImportAndCounter);
+obs.observe(document.documentElement, { childList: true, subtree: true });
+ensureImportAndCounter();
 })();
 </script>
 
