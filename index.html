@@ -1100,6 +1100,47 @@ document.addEventListener("click", (e) => {
   }, 150);
 });
 </script>
+<style>
+  #reports-history-section button {
+    color: #f8fafc !important;
+    background: #1e293b !important;
+    border: 1px solid #475569 !important;
+  }
+  #clear-history-btn {
+    border-color: #ef4444 !important;
+    color: #fecaca !important;
+  }
+</style>
+<script>
+(() => {
+  const STORAGE_KEY = "german_diag_reports_v1";
+  const safeRead = () => {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+    catch { return []; }
+  };
+  const safeWrite = (items) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      return true;
+    } catch {
+      alert("تعذّر الحفظ: مساحة التخزين المحلية ممتلئة.");
+      return false;
+    }
+  };
+
+  window.saveMergedReport = function(report) {
+    const list = safeRead();
+    const entry = {
+      id: "rpt_" + Date.now(),
+      createdAt: new Date().toISOString(),
+      ...report
+    };
+    list.unshift(entry);
+    if (!safeWrite(list.slice(0, 200))) return;
+    if (typeof renderHistory === "function") renderHistory();
+  };
+})();
+</script>
 
 </body>
 </html>
