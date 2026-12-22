@@ -1,0 +1,284 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "language": "ar",
+    "target_brands": ["VAG", "BMW", "Mercedes", "Porsche"],
+    "notes": "قاعدة أكواد مرجعية؛ يُنصح دائماً بمطابقة الكود مع قراءة الفولتية والبيانات الحية (Freeze Frame)."
+  },
+  "codes": [
+    {
+      "code": "P0299",
+      "brand": "VAG",
+      "aliases": ["000665", "2296"],
+      "system": "turbo_boost",
+      "severity": "medium",
+      "title": "نقص ضغط الشاحن التوربيني (Underboost)",
+      "common_engines": ["EA888", "EA288", "2.0 TDI"],
+      "symptoms": ["ضعف تسارع واضح", "دخول المحرك في وضع الحماية Limp Mode"],
+      "likely_causes": [
+        "تسريب هواء في خراطيم الإنتركولر أو المرابط",
+        "تلف صمام التحويل Diverter Valve / Wastegate",
+        "انسداد جزئي في DPF أو تشقق في مشعب العادم"
+      ],
+      "logic_checks": [
+        "تحقق من وجود أكواد تسريب أو فراغ قبل استبدال التوربو",
+        "قارن Boost Requested مقابل Actual تحت الحمل"
+      ]
+    },
+    {
+      "code": "P0016",
+      "brand": "VAG",
+      "aliases": ["000022", "16400"],
+      "system": "timing",
+      "severity": "high",
+      "title": "عدم تطابق حساس الكرنك مع الكامشافت",
+      "common_engines": ["1.8/2.0 TSI", "EA888 Gen1/Gen2"],
+      "symptoms": ["تأخر تشغيل أو تفتفة", "صوت قرقعة/طرق عند التشغيل البارد"],
+      "likely_causes": [
+        "تمدد أو تآكل سلسلة التوقيت (Timing Chain) أو الشداد",
+        "تلف صمام أو مشغل VVT / Cam Phaser"
+      ],
+      "logic_checks": [
+        "لا تكتفِ بمسح الكود؛ افحص زوايا الكامشافت والشداد فوراً"
+      ]
+    },
+    {
+      "code": "P0420",
+      "brand": "VAG",
+      "aliases": ["16804"],
+      "system": "exhaust_emissions",
+      "severity": "low",
+      "title": "انخفاض كفاءة المحول الحفاز (Bank 1)",
+      "common_engines": ["EA888", "1.4 TSI"],
+      "symptoms": ["إضاءة لمبة المحرك", "ارتفاع طفيف في الاستهلاك أو رائحة عادم"],
+      "likely_causes": [
+        "تسريب عادم قبل حساس الأكسجين الخلفي",
+        "تقادم المحول الحفاز أو استمرار Misfire سابق"
+      ],
+      "logic_checks": [
+        "تأكد من غياب أكواد Misfire أو خلط الوقود أولاً"
+      ]
+    },
+    {
+      "code": "U0100",
+      "brand": "VAG",
+      "aliases": ["19456"],
+      "system": "can_bus",
+      "severity": "high",
+      "title": "انقطاع الاتصال مع وحدة التحكم بالمحرك (ECM/ECU)",
+      "common_engines": ["MQB", "MLB"],
+      "symptoms": ["عدم دوران المحرك أو تعطل عدادات متعددة", "رسائل أعطال متفرقة في لوحة القيادة"],
+      "likely_causes": [
+        "هبوط حاد في جهد البطارية أو تأكسد التأريض",
+        "فيوز محترق أو خلل في شبكة CAN Bus"
+      ],
+      "logic_checks": [
+        "قِس جهد البطارية تحت الحمل قبل فحص الضفيرة"
+      ]
+    },
+    {
+      "code": "2EFE",
+      "brand": "BMW",
+      "aliases": ["P0597"],
+      "system": "cooling",
+      "severity": "medium",
+      "title": "عطل دائرة منظم الحرارة الإلكتروني (Map Thermostat)",
+      "common_engines": ["N46", "N52", "N55"],
+      "symptoms": ["تذبذب حرارة المحرك", "تأخر وصول المقصورة للتدفئة"],
+      "likely_causes": [
+        "تلف سخان الثرموستات أو انقطاع في الفيشة",
+        "تآكل الأسلاك قرب المحرك"
+      ],
+      "logic_checks": [
+        "تحقق من الفيوزات ومستوى سائل التبريد"
+      ]
+    },
+    {
+      "code": "2A82",
+      "brand": "BMW",
+      "aliases": ["P0012"],
+      "system": "vanos_timing",
+      "severity": "high",
+      "title": "تأخر استجابة VANOS لسحب الهواء (Intake)",
+      "common_engines": ["N52", "N54", "N55"],
+      "symptoms": ["خشونة في الخمول", "ضعف عزم في الدورات المتوسطة"],
+      "likely_causes": [
+        "اتساخ أو تلف صمامات VANOS Solenoids",
+        "انخفاض ضغط الزيت أو تأخر تغييره"
+      ],
+      "logic_checks": [
+        "افحص لزوجة الزيت ومستواه وفلتر الزيت قبل التبديل"
+      ]
+    },
+    {
+      "code": "120408",
+      "brand": "BMW",
+      "aliases": ["P0299"],
+      "system": "turbo_boost",
+      "severity": "medium",
+      "title": "انخفاض ضغط الشحن عن القيمة المطلوبة",
+      "common_engines": ["N20", "N55", "B48"],
+      "symptoms": ["فقدان قدرة تحت التسارع الكامل", "رسالة Drivetrain Malfunction"],
+      "likely_causes": [
+        "تسريب في أنبوب Charge Pipe أو المبرد البيني",
+        "تلف صمام التفريغ أو ضبط ذراع الـ Wastegate"
+      ],
+      "logic_checks": [
+        "افحص التسريب بالضغط أو الدخان قبل أي قطعة"
+      ]
+    },
+    {
+      "code": "CD9304",
+      "brand": "BMW",
+      "aliases": ["U1100"],
+      "system": "can_bus",
+      "severity": "medium",
+      "title": "فقدان إشارة على شبكة FlexRay / PT-CAN",
+      "common_engines": ["F-Series", "G-Series"],
+      "symptoms": ["تعطل مؤقت لأنظمة المساعدة أو العدادات"],
+      "likely_causes": [
+        "ضعف البطارية أو إدارة الطاقة (IBS)",
+        "تداخل أو ضعف اتصال إحدى الوحدات الطرفية"
+      ],
+      "logic_checks": [
+        "قارن الكود مع سجل الجهد في وحدة FEM/BDC"
+      ]
+    },
+    {
+      "code": "P0521",
+      "brand": "Mercedes",
+      "aliases": ["0521"],
+      "system": "lubrication",
+      "severity": "high",
+      "title": "عدم تطابق قراءة حساس ضغط الزيت",
+      "common_engines": ["M274", "M264", "OM651"],
+      "symptoms": ["رسالة تحذير ضغط الزيت", "تأخر هدوء المحرك عند التشغيل"],
+      "likely_causes": [
+        "تلف حساس الضغط أو صمام التحكم بضغط الزيت",
+        "انسداد جزئي في المصفاة أو لزوجة غير مناسبة"
+      ],
+      "logic_checks": [
+        "أوقف المحرك فوراً إذا صاحب التحذير صوت طرق معدني"
+      ]
+    },
+    {
+      "code": "P0087",
+      "brand": "Mercedes",
+      "aliases": ["0087"],
+      "system": "fuel_system",
+      "severity": "high",
+      "title": "انخفاض ضغط سكة الوقود (Rail Pressure Too Low)",
+      "common_engines": ["OM651", "OM654", "M270"],
+      "symptoms": ["تقطيع تحت الدعس", "صعوبة تشغيل أو إطفاء مفاجئ"],
+      "likely_causes": [
+        "ضعف مضخة الوقود أو انسداد فلتر الوقود",
+        "تلف منظم الضغط أو تسريب راجع في الحاقنات"
+      ],
+      "logic_checks": [
+        "راجع ضغط الوقود المطلوب مقابل الفعلي أثناء التشغيل"
+      ]
+    },
+    {
+      "code": "P2279",
+      "brand": "Mercedes",
+      "aliases": ["2279"],
+      "system": "air_intake",
+      "severity": "medium",
+      "title": "تسريب هواء في منظومة السحب بعد حساس التدفق",
+      "common_engines": ["M271", "M274", "OM642"],
+      "symptoms": ["ارتفاع طفيف في RPM الخمول", "أكواد فقر خليط مرافقة"],
+      "likely_causes": [
+        "تشقق لي التنفس (PCV) أو جوان الثلاجة",
+        "عدم إحكام غطاء الزيت أو عصا القياس"
+      ],
+      "logic_checks": [
+        "تحقق من وجود P0171/P0174 لتأكيد التسريب"
+      ]
+    },
+    {
+      "code": "U0401",
+      "brand": "Mercedes",
+      "aliases": ["0401"],
+      "system": "can_bus",
+      "severity": "medium",
+      "title": "بيانات غير صالحة مستلمة من وحدة المحرك",
+      "common_engines": ["M276", "OM651", "M256"],
+      "symptoms": ["تأخر نقلات القير أو ظهور لمبة ABS/ESP"],
+      "likely_causes": [
+        "تحديث برمجي غير متطابق أو انقطاع جهد مؤقت",
+        "عطل عابر في إحدى الحساسات المشتركة"
+      ],
+      "logic_checks": [
+        "سجّل الأكواد في TCU وESP قبل مسح الذاكرة"
+      ]
+    },
+    {
+      "code": "P0300",
+      "brand": "Porsche",
+      "aliases": ["0300"],
+      "system": "ignition",
+      "severity": "high",
+      "title": "انقطاع اشتعال عشوائي/متعدد الأسطوانات (Misfire)",
+      "common_engines": ["9A1", "MA1", "EA888-Macan"],
+      "symptoms": ["اهتزاز واضح ووميض لمبة المحرك", "فقدان عزم وتأخر استجابة"],
+      "likely_causes": [
+        "تلف ملفات الإشعال (Coils) أو شمعات الاحتراق",
+        "تسريب هواء أو ضعف ضغط وقود/انضغاط"
+      ],
+      "logic_checks": [
+        "حدد الأسطوانات المتأثرة (P0301-P0306) قبل أي تغيير"
+      ]
+    },
+    {
+      "code": "P0456",
+      "brand": "Porsche",
+      "aliases": ["0456"],
+      "system": "evap",
+      "severity": "low",
+      "title": "تسريب دقيق جداً في منظومة بخار الوقود (EVAP)",
+      "common_engines": ["Cayenne", "Macan", "911"],
+      "symptoms": ["لمبة محرك دون تأثير مباشر على الأداء"],
+      "likely_causes": [
+        "عدم إحكام غطاء خزان الوقود أو تلف جلبته",
+        "تشقق خرطوم EVAP أو صمام التهوية"
+      ],
+      "logic_checks": [
+        "أعد إحكام الغطاء وامسح الكود لمراقبة عودته"
+      ]
+    },
+    {
+      "code": "P1023",
+      "brand": "Porsche",
+      "aliases": ["1023"],
+      "system": "fuel_system",
+      "severity": "high",
+      "title": "انحراف ضغط الحقن المباشر (DFI Fuel Pressure)",
+      "common_engines": ["DFI 3.4/3.8", "Turbo"],
+      "symptoms": ["تردد عند التسارع العالي", "تأخر في الإقلاع"],
+      "likely_causes": [
+        "تلف مضخة الضغط العالي (HPFP) أو حساس الضغط",
+        "انخفاض تغذية المضخة الغاطسة في الخزان"
+      ],
+      "logic_checks": [
+        "افحص الضغط المنخفض أولاً لتفادي تشخيص خاطئ لـ HPFP"
+      ]
+    },
+    {
+      "code": "C12005",
+      "brand": "Porsche",
+      "aliases": ["U0121"],
+      "system": "chassis_abs",
+      "severity": "medium",
+      "title": "فقدان تواصل أو خلل في وحدة PSM / ABS",
+      "common_engines": ["911", "Panamera", "Macan"],
+      "symptoms": ["تعطل أنظمة الثبات ومساعدة المنحدرات", "إضاءة تحذيرات الفرامل/الشاسيه"],
+      "likely_causes": [
+        "هبوط جهد أو خلل في حساس سرعة العجلة",
+        "مشكلة اتصال في موصل الوحدة"
+      ],
+      "logic_checks": [
+        "اقرأ سرعات العجلات الحية للتفريق بين حساس ووحدة"
+      ]
+    }
+  ]
+}
