@@ -1,9 +1,11 @@
-const CACHE_NAME = "german-car-diag-v1";
+const CACHE_NAME = "german-car-diag-v2";
 const ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json"
-];
+  "./manifest.json",
+        "./obd2-german-codes.json"
+];    
+
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
