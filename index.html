@@ -1078,6 +1078,28 @@
 })();
 </script>
 
+<script>
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn || !btn.textContent.includes("إصدار التقرير المدمج")) return;
+  setTimeout(() => {
+    if (typeof window.saveMergedReport !== "function") return;
+    const selects = document.querySelectorAll("select");
+    window.saveMergedReport({
+      clientOrPlate: document.querySelector('input[placeholder*="16-116"]')?.value || "",
+      vehicleStatus: selects[4]?.value || "",
+      mileageKm: document.querySelector('input[placeholder*="145000"]')?.value || "",
+      maintenanceType: selects[5]?.value || "",
+      brand: selects[1]?.value || "",
+      engine: selects[2]?.value || "",
+      code: document.querySelector('input[placeholder*="P0"]')?.value || "P0087",
+      severity: "مرتفع",
+      summary: "انخفاض ضغط الوقود في المسطرة (HPFP)",
+      nextStep: "افحص مضخة الضغط العالي، حساس ضغط المسطرة، وفلتر الوقود."
+    });
+  }, 150);
+});
+</script>
 
 </body>
 </html>
