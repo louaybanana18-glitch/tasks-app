@@ -1,4 +1,4 @@
-const CACHE_NAME = "german-car-diag-v4";
+const CACHE_NAME = "german-car-diag-v5";
 const ASSETS = [
   "./",
   "./index.html",
