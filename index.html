@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مُشخّص السيارات الألمانية الشامل | صوت + سكانار + طابلوه + صيانة</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #1c2942;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: #283652;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-top: 6px;
+    }
+
+    .flag-bar {
+      width: 96px;
+      height: 5px;
+      margin: 0 auto 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #000 0%, #000 33%, #dc2626 33%, #dc2626 66%, #eab308 66%, #eab308 100%);
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.87rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      color: #fff;
+    }
+
+    .btn-primary { background: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger); }
+    .btn-success { background: var(--success); }
+    .btn-secondary { background: var(--card-2); border: 1px solid var(--border); }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .recording-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: var(--danger);
+      border-radius: 50%;
+      margin-left: 6px;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.2; }
+      100% { opacity: 1; }
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .upload-box {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: rgba(11, 17, 32, 0.6);
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .code-list {
+      max-height: 210px;
+      overflow-y: auto;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+
+    .code-row {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .code-row:last-child { border-bottom: none; }
+    .code-row:hover { background: var(--card-2); }
+
+    .code-tag {
+      font-weight: 700;
+      color: #60a5fa;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .badge-low { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .badge-med { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .badge-high { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    .prob-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
+    .prob-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      gap: 8px;
+      font-size: 0.93rem;
+    }
+
+    .hidden { display: none; }
+
+    .tip {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="flag-bar"></div>
+      <h1>🇩🇪 مُشخّص السيارات الألمانية الشامل</h1>
+      <p>تشخيص بالصوت + سكانار OBD2 (اختياري) + صورة الطابلوه + ملفات الصيانة والوكالات</p>
+      <div class="btn-row" style="justify-content: center;">
+        <button class="btn-secondary" type="button" id="demoFaultBtn">⚡ مثال عطل ألماني (P0016)</button>
+        <button class="btn-secondary" type="button" id="demoHealthyBtn">✅ مثال سيارة سليمة</button>
+      </div>
+    </header>
+
+    <!-- 1. السيارة الألمانية ووضع الاستخدام -->
+    <section class="card">
+      <h2>1. السيارة الألمانية وصفة المستخدم</h2>
+      <div class="grid">
+        <div>
+          <label for="userRole">صفة المستخدم</label>
+          <select id="userRole">
+            <option value="owner">مالك سيارة / سائق فردي</option>
+            <option value="agency">وكالة سيارات (بيع / كراء)</option>
+            <option value="workshop">ورشة صيانة متخصصة</option>
+          </select>
+        </div>
+        <div>
+          <label for="brand">الماركة</label>
+          <select id="brand">
+            <option value="VAG">Volkswagen / Audi / Škoda / SEAT</option>
+            <option value="BMW">BMW / MINI</option>
+            <option value="MB">Mercedes-Benz</option>
+            <option value="PORSCHE">Porsche</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top: 12px;">
+        <div>
+          <label for="engine">المحرك</label>
+          <select id="engine"></select>
+        </div>
+        <div>
+          <label for="soundCondition">متى يظهر الصوت / الفحص؟</label>
+          <select id="soundCondition">
+            <option value="cold">التشغيل البارد صباحاً (Cold Start)</option>
+            <option value="idle">التوقف / السكون (Ralenti)</option>
+            <option value="accel">عند التسارع / ضغط التوربو</option>
+            <option value="shift">عند التبديل في القير (DSG / ZF / 7G)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. الصوت -->
+    <section class="card">
+      <h2>2. التشخيص الصوتي (يعمل بدون جهاز سكانار)</h2>
+      <div class="grid">
+        <div>
+          <label for="soundType">وصف البصمة الصوتية</label>
+          <select id="soundType">
+            <option value="normal">صوت محرك طبيعي ومنتظم</option>
+            <option value="timing_rattle">طقطقة سلسلة التوقيت عند التشغيل البارد</option>
+            <option value="flywheel">خشخشة من جهة القير (Volant moteur bimasse)</option>
+            <option value="turbo_whine">صفير حاد أو تنفيس توربو / ويستغيت</option>
+            <option value="clean_misfire">تقطيع إشعال بدون طقطقة معدنية</option>
+            <option value="injector_tick">تكتكة حقن مباشر غير طبيعية</option>
+            <option value="squeal">صفير سير الملحقات أو البكرات</option>
+          </select>
+        </div>
+        <div>
+          <label for="rpmState">حالة الـ RPM</label>
+          <select id="rpmState">
+            <option value="stable">مستقر (طبيعي)</option>
+            <option value="fluctuating">يتذبذب / رجة خفيفة</option>
+            <option value="limp">وضع الحماية (Limp Mode)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="startBtn" type="button">🎙️ بدء التسجيل</button>
+        <button class="btn-danger" id="stopBtn" type="button" disabled>⏹️ إيقاف</button>
+      </div>
+      <div class="upload-box">
+        <label for="audioUpload">📁 أو ارفع ملف صوتي جاهز من الهاتف (MP3, WAV, M4A, OGG)</label>
+        <input type="file" id="audioUpload" accept="audio/*" />
+      </div>
+      <div id="recStatus" class="status">جاهز للتسجيل أو رفع ملف صوتي...</div>
+      <audio id="audioPlayback" controls class="hidden"></audio>
+    </section>
+
+    <!-- 3. السكانار (اختياري) -->
+    <section class="card">
+      <h2>3. السكانار (OBD2 - اختياري لرفع الدقة)</h2>
+      <div class="grid">
+        <div>
+          <label for="obdCode">كود العطل (اتركه فارغاً إن لم يوجد)</label>
+          <input type="text" id="obdCode" list="obdSuggestions" placeholder="مثال: P0016 أو P0299 أو P2015" />
+          <datalist id="obdSuggestions"></datalist>
+        </div>
+        <div>
+          <label for="codeSearch">🔎 بحث في أكواد الألماني</label>
+          <input type="text" id="codeSearch" placeholder="ابحث بالكود أو المعنى (سلسلة، توربو، DPF...)" />
+        </div>
+      </div>
+
+      <div class="filter-chips" id="groupChips">
+        <button type="button" class="chip active" data-group="ALL">الكل</button>
+        <button type="button" class="chip" data-group="VAG">VAG (VW/Audi)</button>
+        <button type="button" class="chip" data-group="BMW">BMW</button>
+        <button type="button" class="chip" data-group="MB">Mercedes</button>
+      </div>
+      <div id="codeList" class="code-list"></div>
+    </section>
+
+    <!-- 4. صورة لوحة العدادات (الطابلوه) -->
+    <section class="card">
+      <h2>4. صورة رسالة أو لمبة لوحة العدادات (الطابلوه)</h2>
+      <p class="status" style="margin-top: 0; margin-bottom: 10px;">
+        صوّر الرسالة التي تظهر على الشاشة أو لمبة التحذير لإرفاقها بالتقرير.
+      </p>
+      <input type="file" id="dashImage" accept="image/*" capture="environment" />
+      <div id="dashPreviewWrap" class="hidden" style="margin-top: 12px; text-align: center;">
+        <img id="dashPreview" alt="معاينة لوحة العدادات" style="max-width: 100%; border-radius: 10px; border: 1px solid var(--border);" />
+        <p id="dashStatus" class="status"></p>
+      </div>
+    </section>
+
+    <!-- زر التحليل -->
+    <button class="btn-success" id="analyzeBtn" type="button" style="width: 100%; padding: 14px; font-size: 1.05rem;">
+      🔍 إصدار التقرير المدمج الآن
+    </button>
+
+    <!-- النتيجة -->
+    <section id="resultCard" class="card hidden" style="margin-top: 16px;">
+      <h2>📊 التقرير الفني المدمج</h2>
+      <div id="severityBadge" class="badge badge-low">✅ حالة مبدئية سليمة</div>
+      <p id="resultSummary" style="margin-bottom: 12px;"></p>
+      <div id="probabilitiesList"></div>
+      <div class="prob-item" style="margin-top: 12px; border-color: var(--primary);">
+        <strong>الخطوة التالية الموصى بها:</strong>
+        <p id="nextStep" style="margin-top: 4px; color: var(--muted);"></p>
+      </div>
+    </section>
+
+    <!-- 5. ملفات العملاء / الوكالة والصيانة الدورية -->
+    <section class="card" id="serviceRecordsCard" style="margin-top: 16px;">
+      <h2>5. ملفات السيارات / العملاء والصيانة الدورية</h2>
+      <div class="grid">
+        <div>
+          <label for="clientName">اسم العميل أو رقم اللوحة / VIN</label>
+          <input type="text" id="clientName" placeholder="مثال: 01234-116-16 أو أحمد" />
+        </div>
+        <div>
+          <label for="stockStatus">حالة السيارة في الملف</label>
+          <select id="stockStatus">
+            <option value="ready">جاهزة للتسليم / العرض</option>
+            <option value="service">تحت الصيانة الدورية</option>
+            <option value="check">تحتاج فحصاً ميكانيكياً</option>
+          </select>
+        </div>
+        <div>
+          <label for="currentKm">العداد الحالي (كم)</label>
+          <input type="number" id="currentKm" placeholder="مثال: 145000" min="0" />
+        </div>
+        <div>
+          <label for="serviceType">نوع الصيانة المسجلة</label>
+          <select id="serviceType">
+            <option value="oil">تغيير الزيت والفلتر</option>
+            <option value="timing">سلسلة / سير التوقيت</option>
+            <option value="brakes">الفرامل والأقراص</option>
+            <option value="gearbox">زيت القير (DSG / ZF / BVA)</option>
+          </select>
+        </div>
+        <div>
+          <label for="intervalKm">الدورية القادمة بعد (كم)</label>
+          <input type="number" id="intervalKm" value="10000" min="1000" step="500" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" type="button" id="saveRecordBtn">💾 حفظ في ملف السيارة</button>
+        <button class="btn-secondary" type="button" id="exportRecordsBtn">📤 تصدير JSON</button>
+      </div>
+
+      <div id="recordsList" style="margin-top: 12px;"></div>
+    </section>
+
+    <p class="tip">
+      ملاحظة: هذا النموذج الأولي (MVP) يعمل مباشرة على المتصفح ويحفظ ملفات العملاء محلياً على جهازك. للربط الفعلي بالذكاء الاصطناعي الصوتي وقراءة صور الطابلوه تلقائياً وبلوتوث ELM327 يُنصح بربطه لاحقاً بواجهات API وقاعدة بيانات سحابية.
+    </p>
+  </div>
+
+  <script>
+    const ENGINES = {
+      VAG: ["1.4 TSI / TFSI", "1.5 TSI EVO", "2.0 TSI / TFSI (EA888)", "1.6 TDI", "2.0 TDI (CR)", "3.0 TDI V6"],
+      BMW: ["N20 2.0T", "B48 2.0T", "B58 3.0T", "N47 2.0d", "B47 2.0d", "N57 3.0d"],
+      MB: ["M271 1.8 Kompressor/CGI", "M274 2.0T", "M264 1.5/2.0T", "OM651 2.2 CDI", "OM654 2.0d", "OM642 3.0 V6 CDI"],
+      PORSCHE: ["2.0T (Macan)", "3.0T V6 / E-Hybrid", "3.0 TDI", "4.0T V8"]
+    };
+
+    const GERMAN_CODES = {
+      "P0016": { groups: ["VAG", "BMW", "MB"], title: "عدم توافق توقيت الكرنك والكامات (سلسلة التوقيت)", severity: "high", step: "خطر مرتفع في TSI/N20/M271: تجنّب قيادة السيارة وافحص تمدد سلسلة التوقيت والشداد فوراً." },
+      "P0011": { groups: ["VAG", "BMW", "MB"], title: "تقديم مفرط في توقيت الكامات (VANOS / VVT)", severity: "med", step: "افحص صمامات التحكم بالزيت (Solenoid)، ومستوى وجودة زيت المحرك." },
+      "P0087": { groups: ["VAG", "BMW", "MB"], title: "انخفاض ضغط الوقود في المسطرة (HPFP)", severity: "high", step: "افحص مضخة الضغط العالي، حساس ضغط المسطرة، وفلتر الوقود." },
+      "P0171": { groups: ["VAG", "BMW", "MB"], title: "خليط الوقود فقير (تسريب هواء / PCV)", severity: "med", step: "افحص غطاء الـ PCV/تقطيع الزيت وخراطيم التبخير والهواء." },
+      "P0234": { groups: ["VAG", "BMW", "MB"], title: "ضغط توربو مرتفع (Overboost)", severity: "high", step: "افحص الويستغيت، صمام N75/Electrovanne، أو انسداد ريش التوربو." },
+      "P0299": { groups: ["VAG", "BMW", "MB"], title: "ضغط توربو منخفض (Underboost)", severity: "med", step: "افحص صمام Diverter Valve، خراطيم الإنتركولر، ومفصل الويستغيت." },
+      "P0300": { groups: ["VAG", "BMW", "MB"], title: "تقطيع إشعال عشوائي (Misfire)", severity: "high", step: "افحص البوجيات، الكويلات، وتراكم الكربون على صمامات السحب." },
+      "P0301": { groups: ["VAG", "BMW", "MB"], title: "خلل إشعال الأسطوانة 1", severity: "med", step: "بدّل كويل الأسطوانة 1 مع أخرى للتحقق، ثم افحص البوجي والبخاخ." },
+      "P0302": { groups: ["VAG", "BMW", "MB"], title: "خلل إشعال الأسطوانة 2", severity: "med", step: "بدّل كويل الأسطوانة 2 مع أخرى، وإذا انتقل الكود فالكويل تالف." },
+      "P0303": { groups: ["VAG", "BMW", "MB"], title: "خلل إشعال الأسطوانة 3", severity: "med", step: "افحص كويل وبوجي الأسطوانة 3." },
+      "P0304": { groups: ["VAG", "BMW", "MB"], title: "خلل إشعال الأسطوانة 4", severity: "med", step: "افحص كويل وبوجي الأسطوانة 4." },
+      "P0401": { groups: ["VAG", "BMW", "MB"], title: "ضعف تدفق صمام EGR", severity: "med", step: "شائع في TDI وOM651 وN47؛ نظّف صمام ومبرّد الـ EGR." },
+      "P0420": { groups: ["VAG", "BMW", "MB"], title: "انخفاض كفاءة الكاتاليزور", severity: "low", step: "افحص حساسات الأكسجين وتأكد من عدم وجود تقطيع إشعال." },
+      "P0562": { groups: ["VAG", "BMW", "MB"], title: "انخفاض جهد البطارية / الكهرباء", severity: "med", step: "افحص البطارية والدينامو وتأكد من شد الأقطاب." },
+      "P17BF": { groups: ["VAG"], title: "حماية ضغط مضخة القير DQ200 (DSG 7)", severity: "high", step: "غالباً بسبب ضعف الميكاترونيك أو هبوط الضغط ويحتاج فحصاً متخصصاً." },
+      "P2002": { groups: ["VAG", "BMW", "MB"], title: "انخفاض كفاءة فلتر الجزيئات (DPF/FAP)", severity: "med", step: "افحص حساس فرق الضغط ومستوى امتلاء الفلتر." },
+      "P2015": { groups: ["VAG"], title: "خلل حساس وضع بوابات السحب (Intake Manifold)", severity: "med", step: "شائع في VAG 2.0 TDI/TSI؛ افحص موتور وحساس بوابات الثلاجة." },
+      "P2291": { groups: ["VAG", "BMW", "MB"], title: "ضغط وقود منخفض عند التشغيل", severity: "high", step: "افحص رجوع البخاخات، مضخة الضغط العالي، وحساس المسطرة." },
+      "P229F": { groups: ["MB", "VAG"], title: "خلل في حساس أكاسيد النيتروجين (NOx Sensor)", severity: "med", step: "شائع في مرسيدس Bluetec وديزل Euro 6؛ افحص حساس NOx ونظام AdBlue." },
+      "P2463": { groups: ["VAG", "BMW", "MB"], title: "انسداد فلتر DPF بكمية سخام مرتفعة", severity: "high", step: "تجنّب القيادة المستمرة بوضع Limp Mode؛ يحتاج تنظيفاً متخصصاً." }
+    };
+
+    const brandSelect = document.getElementById("brand");
+    const engineSelect = document.getElementById("engine");
+    const obdSuggestions = document.getElementById("obdSuggestions");
+    const codeList = document.getElementById("codeList");
+    const codeSearch = document.getElementById("codeSearch");
+    const obdCodeInput = document.getElementById("obdCode");
+    const groupChips = document.getElementById("groupChips");
+    let activeGroup = "ALL";
+
+    function updateEngines() {
+      const list = ENGINES[brandSelect.value] || [];
+      engineSelect.innerHTML = list.map(e => `<option value="${e}">${e}</option>`).join("");
+    }
+    brandSelect.addEventListener("change", updateEngines);
+    updateEngines();
+
+    Object.keys(GERMAN_CODES).forEach(code => {
+      const opt = document.createElement("option");
+      opt.value = code;
+      obdSuggestions.appendChild(opt);
+    });
+
+    function renderCodes() {
+      const raw = codeSearch.value.trim();
+      const q = raw.toUpperCase();
+      codeList.innerHTML = "";
+      Object.entries(GERMAN_CODES).forEach(([code, info]) => {
+        const matchGroup = activeGroup === "ALL" || info.groups.includes(activeGroup);
+        const matchQuery = !q || code.includes(q) || info.title.includes(raw);
+        if (matchGroup && matchQuery) {
+          const row = document.createElement("div");
+          row.className = "code-row";
+          row.innerHTML = `<span>${info.title} <small style="color:var(--muted);">(${info.groups.join("/")})</small></span><span class="code-tag">${code}</span>`;
+          row.onclick = () => {
+            obdCodeInput.value = code;
+            obdCodeInput.focus();
+          };
+          codeList.appendChild(row);
+        }
+      });
+      if (!codeList.children.length) {
+        codeList.innerHTML = `<div class="code-row" style="color:var(--muted);">لا توجد أكواد مطابقة.</div>`;
+      }
+    }
+
+    groupChips.addEventListener("click", (e) => {
+      if (!e.target.classList.contains("chip")) return;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      e.target.classList.add("active");
+      activeGroup = e.target.dataset.group;
+      renderCodes();
+    });
+    codeSearch.addEventListener("input", renderCodes);
+    renderCodes();
+
+    // الصوت
+    let mediaRecorder, audioChunks = [], seconds = 0, timerInterval;
+    let hasAudio = false, audioSourceLabel = "";
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const recStatus = document.getElementById("recStatus");
+    const audioPlayback = document.getElementById("audioPlayback");
+    const audioUpload = document.getElementById("audioUpload");
+
+    startBtn.addEventListener("click", async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          audioPlayback.src = URL.createObjectURL(blob);
+          audioPlayback.classList.remove("hidden");
+          hasAudio = true;
+          audioSourceLabel = `تسجيل مباشر (${seconds} ثانية)`;
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        seconds = 0;
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        recStatus.innerHTML = `<span class="recording-dot"></span> جاري التسجيل... 0 ثانية`;
+        timerInterval = setInterval(() => {
+          seconds++;
+          recStatus.innerHTML = `<span class="recording-dot"></span> جاري التسجيل... ${seconds} ثانية`;
+        }, 1000);
+      } catch {
+        recStatus.textContent = "تعذر الوصول للميكروفون. يمكنك رفع ملف صوتي بالأسفل.";
+      }
+    });
+
+    stopBtn.addEventListener("click", () => {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+        clearInterval(timerInterval);
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        recStatus.textContent = `تم حفظ التسجيل بنجاح (${seconds} ثانية).`;
+      }
+    });
+
+    audioUpload.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      audioPlayback.src = URL.createObjectURL(file);
+      audioPlayback.classList.remove("hidden");
+      hasAudio = true;
+      audioSourceLabel = `ملف صوتي: ${file.name}`;
+      recStatus.textContent = `تم تحميل الملف: ${file.name}`;
+    });
+
+    // صورة الطابلوه
+    let hasDashImage = false;
+    let dashImageName = "";
+    const dashImage = document.getElementById("dashImage");
+    const dashPreviewWrap = document.getElementById("dashPreviewWrap");
+    const dashPreview = document.getElementById("dashPreview");
+    const dashStatus = document.getElementById("dashStatus");
+
+    dashImage.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      dashPreview.src = URL.createObjectURL(file);
+      dashPreviewWrap.classList.remove("hidden");
+      hasDashImage = true;
+      dashImageName = file.name;
+      dashStatus.textContent = `تم إرفاق صورة الطابلوه: ${file.name}`;
+    });
+
+    // الأمثلة الجاهزة
+    document.getElementById("demoFaultBtn").addEventListener("click", () => {
+      brandSelect.value = "VAG";
+      updateEngines();
+      engineSelect.value = "2.0 TSI / TFSI (EA888)";
+      document.getElementById("soundCondition").value = "cold";
+      document.getElementById("rpmState").value = "fluctuating";
+      obdCodeInput.value = "P0016";
+      document.getElementById("soundType").value = "timing_rattle";
+      runDiagnosis();
+    });
+
+    document.getElementById("demoHealthyBtn").addEventListener("click", () => {
+      brandSelect.value = "BMW";
+      updateEngines();
+      engineSelect.value = "B48 2.0T";
+      document.getElementById("soundCondition").value = "idle";
+      document.getElementById("rpmState").value = "stable";
+      obdCodeInput.value = "";
+      document.getElementById("soundType").value = "normal";
+      runDiagnosis();
+    });
+
+    // التحليل المدمج
+    document.getElementById("analyzeBtn").addEventListener("click", runDiagnosis);
+
+    function runDiagnosis() {
+      const code = obdCodeInput.value.trim().toUpperCase();
+      const engine = engineSelect.value;
+      const soundType = document.getElementById("soundType").value;
+      const rpmState = document.getElementById("rpmState").value;
+      const info = GERMAN_CODES[code];
+
+      const badge = document.getElementById("severityBadge");
+      const summary = document.getElementById("resultSummary");
+      const list = document.getElementById("probabilitiesList");
+      const nextStep = document.getElementById("nextStep");
+      const resultCard = document.getElementById("resultCard");
+
+      const attachments = [];
+      if (hasAudio) attachments.push(audioSourceLabel);
+      if (hasDashImage) attachments.push(`صورة الطابلوه (${dashImageName})`);
+      const attachText = attachments.length ? ` · المرفقات: ${attachments.join(" + ")}` : "";
+
+      let severityClass = "badge-low";
+      let severityText = "";
+      let summaryText = "";
+      let probs = [];
+      let stepText = "";
+
+      if (!code && soundType === "normal" && rpmState === "stable") {
+        severityClass = "badge-low";
+        severityText = "✅ حالة مبدئية سليمة — لم يُرصد عطل واضح";
+        summaryText = `على محرك ${engine}: الصوت طبيعي ومنتظم، والـ RPM مستقر، ولا توجد أكواد أعطال مُدخلة${attachText}.`;
+        probs = [
+          { name: "لم يُرصد خلل صوتي واضح في المحرك", pct: "سليم مبدئياً" },
+          { name: "لا توجد أكواد سكانار مرفقة أو مخزّنة", pct: "0 DTC" }
+        ];
+        stepText = "الفحص الأولي مطمئن. قبل الشراء أو السفر لمسافة طويلة، يُنصح بفحص ميكانيكي عام (الفرامل، السوائل، نظام التعليق) وربط سكانار متخصص للتأكد من عدم وجود أكواد مخفية.";
+      } else if (code === "P0016" && soundType === "timing_rattle") {
+        severityClass = "badge-high";
+        severityText = "مستوى الخطورة: مرتفع جداً (تجنّب التشغيل المتكرر)";
+        summaryText = `على محرك ${engine}: تطابق كود P0016 مع طقطقة التشغيل البارد يشير بقوة إلى تمدد سلسلة التوقيت أو ضعف الشداد${attachText}.`;
+        probs = [
+          { name: "تمدد سلسلة التوقيت / تلف الشداد (Timing Chain)", pct: "75%" },
+          { name: "ضعف ضغط الزيت أو انسداد مجرى الشداد", pct: "15%" },
+          { name: "خلل في حساس الكامات أو الكرنك", pct: "10%" }
+        ];
+        stepText = "افحص قراءة زاوية انحراف الكامات عبر سكانار متخصص (VCDS/ISTA/XENTRY) ولا تواصل القيادة قبل فحص السلسلة.";
+      } else if (info) {
+        severityClass = info.severity === "high" ? "badge-high" : info.severity === "low" ? "badge-low" : "badge-med";
+        severityText = info.severity === "high" ? "مستوى الخطورة: مرتفع" : info.severity === "low" ? "مستوى الخطورة: منخفض إلى متوسط" : "مستوى الخطورة: متوسط";
+        summaryText = `محرك ${engine} — كود ${code}: ${info.title}${attachText}.`;
+        probs = [
+          { name: info.title, pct: "70%" },
+          { name: "فحص ميكانيكي وصوتي متمم", pct: "20%" },
+          { name: "تأكيد عبر بيانات المحرك الحية (Live Data)", pct: "10%" }
+        ];
+        stepText = info.step;
+      } else if (soundType === "flywheel") {
+        severityClass = "badge-med";
+        severityText = "مستوى الخطورة: متوسط";
+        summaryText = `على محرك ${engine}: خشخشة من جهة القير تشير غالباً إلى دولاب الكتلة المزدوج${attachText}.`;
+        probs = [
+          { name: "تآكل دولاب الكتلة المزدوج (Dual-Mass Flywheel)", pct: "65%" },
+          { name: "رولمان القابض (Butée d'embrayage)", pct: "25%" },
+          { name: "اهتزاز قواعد المحرك أو القير", pct: "10%" }
+        ];
+        stepText = "راقب تغيّر الصوت عند الضغط على دواسة القابض أو عند التبديل بين D وN.";
+      } else {
+        severityClass = "badge-med";
+        severityText = "مستوى الخطورة: متوسط / يحتاج تأكيداً إضافياً";
+        summaryText = `تم استلام بيانات محرك ${engine}${code ? " مع الكود " + code : " بدون كود سكانار"}${attachText}.`;
+        probs = [
+          { name: "فحص خراطيم الهواء والفاكيوم والـ PCV", pct: "45%" },
+          { name: "قراءة أكواد OEM العميقة بسكانار متخصص بالألماني", pct: "35%" },
+          { name: "مراجعة الصيانة الدورية (الزيت، البوجيات، الفلاتر)", pct: "20%" }
+        ];
+        stepText = "أرفق كود سكانار أو جرّب أحد المثالين الجاهزين في أعلى الصفحة لمشاهدة التقرير الكامل.";
+      }
+
+      badge.className = `badge ${severityClass}`;
+      badge.textContent = severityText;
+      summary.textContent = summaryText;
+      list.innerHTML = probs.map(p => `
+        <div class="prob-item">
+          <div class="prob-header">
+            <span>${p.name}</span>
+            <span>${p.pct}</span>
+          </div>
+        </div>
+      `).join("");
+      nextStep.textContent = stepText;
+      resultCard.classList.remove("hidden");
+      resultCard.scrollIntoView({ behavior: "smooth" });
+    }
+
+    // ملفات العملاء / الوكالة والصيانة الدورية
+    const STORAGE_KEY = "german_car_full_records_v1";
+    const STATUS_LABELS = {
+      ready: "جاهزة للتسليم / العرض",
+      service: "تحت الصيانة الدورية",
+      check: "تحتاج فحصاً ميكانيكياً"
+    };
+
+    function loadRecords() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function renderRecords() {
+      const container = document.getElementById("recordsList");
+      const records = loadRecords();
+      if (!records.length) {
+        container.innerHTML = `<p class="status">لا توجد ملفات سيارات محفوظة بعد.</p>`;
+        return;
+      }
+      container.innerHTML = records.map((r, idx) => {
+        const nextKm = Number(r.currentKm) + Number(r.intervalKm);
+        return `
+          <div class="prob-item">
+            <div class="prob-header">
+              <span>${r.clientName} — ${r.brand} (${r.engine})</span>
+              <span>القادمة: ${nextKm.toLocaleString()} كم</span>
+            </div>
+            <p class="status" style="margin-top:4px;">
+              الحالة: ${STATUS_LABELS[r.stockStatus] || r.stockStatus} · الصيانة: ${r.serviceLabel} عند ${Number(r.currentKm).toLocaleString()} كم · ${r.date}
+              ${r.lastCode ? " · آخر كود: " + r.lastCode : ""}
+            </p>
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn-secondary" type="button" onclick="loadRecordToForm(${idx})">📂 فتح</button>
+              <button class="btn-danger" type="button" onclick="deleteRecord(${idx})">🗑️ حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("saveRecordBtn").addEventListener("click", () => {
+      const clientName = document.getElementById("clientName").value.trim();
+      const currentKm = document.getElementById("currentKm").value.trim();
+      const intervalKm = document.getElementById("intervalKm").value.trim() || "10000";
+      const serviceSelect = document.getElementById("serviceType");
+      if (!clientName || !currentKm) {
+        alert("أدخل اسم العميل/اللوحة والعداد الحالي أولاً.");
+        return;
+      }
+      const records = loadRecords();
+      records.unshift({
+        clientName,
+        brand: brandSelect.value,
+        engine: engineSelect.value,
+        role: document.getElementById("userRole").value,
+        stockStatus: document.getElementById("stockStatus").value,
+        currentKm,
+        intervalKm,
+        serviceType: serviceSelect.value,
+        serviceLabel: serviceSelect.options[serviceSelect.selectedIndex].text,
+        lastCode: obdCodeInput.value.trim().toUpperCase(),
+        date: new Date().toLocaleDateString("ar-DZ")
+      });
+      saveRecords(records);
+      renderRecords();
+    });
+
+    window.loadRecordToForm = function(idx) {
+      const r = loadRecords()[idx];
+      if (!r) return;
+      document.getElementById("clientName").value = r.clientName;
+      document.getElementById("currentKm").value = r.currentKm;
+      document.getElementById("intervalKm").value = r.intervalKm;
+      document.getElementById("serviceType").value = r.serviceType;
+      document.getElementById("stockStatus").value = r.stockStatus || "ready";
+      if (r.lastCode) obdCodeInput.value = r.lastCode;
+    };
+
+    window.deleteRecord = function(idx) {
+      const records = loadRecords();
+      records.splice(idx, 1);
+      saveRecords(records);
+      renderRecords();
+    };
+
+    document.getElementById("exportRecordsBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(loadRecords(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "german-cars-records.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    renderRecords();
+  </script>
+</body>
+</html>
