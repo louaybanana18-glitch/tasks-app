@@ -1141,6 +1141,84 @@ document.addEventListener("click", (e) => {
   };
 })();
 </script>
+<script>
+(() => {
+  const STORAGE_KEY = "german_diag_reports_v1";
+  const exportBtn = document.querySelector("#export-history-btn");
+  const section = document.querySelector("#reports-history-section") || exportBtn?.parentElement;
+  if (!exportBtn || !section) return;
+
+  // عدّاد التقارير المحفوظة
+  const counter = document.createElement("div");
+  counter.id = "reports-count-badge";
+  counter.style.cssText = "margin:8px 0;font-size:13px;color:#cbd5e1;";
+  section.insertBefore(counter, exportBtn);
+
+  const readSafe = () => {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+    catch { return []; }
+  };
+
+  const updateCounter = () => {
+    const count = readSafe().length;
+    counter.textContent = `إجمالي التقارير المحفوظة محلياً: ${count} / 200`;
+  };
+  updateCounter();
+
+  // زر استيراد JSON بجانب التصدير
+  const importInput = document.createElement("input");
+  importInput.type = "file";
+  importInput.accept = "application/json,.json";
+  importInput.style.display = "none";
+
+  const importBtn = document.createElement("button");
+  importBtn.type = "button";
+  importBtn.id = "import-history-btn";
+  importBtn.textContent = "استيراد JSON";
+  importBtn.className = exportBtn.className;
+
+  exportBtn.insertAdjacentElement("afterend", importBtn);
+  importBtn.insertAdjacentElement("afterend", importInput);
+
+  importBtn.addEventListener("click", () => importInput.click());
+  importInput.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const incoming = Array.isArray(parsed) ? parsed : (parsed.reports || []);
+      if (!Array.isArray(incoming)) throw new Error("format");
+
+      const current = readSafe();
+      const map = new Map();
+      [...incoming, ...current].forEach((r, idx) => {
+        const id = r?.id || `imp_${Date.now()}_${idx}`;
+        if (!map.has(id)) map.set(id, { ...r, id });
+      });
+
+      const merged = Array.from(map.values()).slice(0, 200);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+      updateCounter();
+      if (typeof renderHistory === "function") renderHistory();
+      alert(`تم استيراد ودمج السجل بنجاح (${merged.length} تقرير).`);
+    } catch {
+      alert("ملف JSON غير صالح أو لا يطابق صيغة التقارير.");
+    } finally {
+      importInput.value = "";
+    }
+  });
+
+  // تحديث العدّاد عند أي حفظ جديد
+  const origSave = window.saveMergedReport;
+  if (typeof origSave === "function") {
+    window.saveMergedReport = function(report) {
+      const res = origSave.apply(this, arguments);
+      updateCounter();
+      return res;
+    };
+  }
+})();
+</script>
 
 </body>
 </html>
