@@ -943,7 +943,141 @@
     initGermanObdPanel();
   }
 })();
+</script><section id="reports-history-section" class="card" style="margin-top:16px;">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+    <h3 style="margin:0;">سجل التقارير والعملاء (محلي / Offline)</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <input id="history-search" type="search" placeholder="ابحث بالاسم، اللوحة، VIN، أو الكود..." />
+      <button id="export-history-json" type="button">تصدير JSON</button>
+      <button id="clear-history-btn" type="button">مسح الكل</button>
+    </div>
+  </div>
+  <div id="reports-history-list" style="margin-top:12px;display:grid;gap:10px;"></div>
+</section>
+
+<script>
+(() => {
+  const STORAGE_KEY = "german_diag_reports_v1";
+
+  const readReports = () => {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  };
+
+  const writeReports = (list) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      return true;
+    } catch {
+      alert("مساحة التخزين المحلية ممتلئة؛ احذف بعض التقارير القديمة أو قلل حجم الصورة.");
+      return false;
+    }
+  };
+
+  const escapeHtml = (v = "") =>
+    String(v).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+  async function compressPhoto(file, maxW = 900, quality = 0.72) {
+    if (!file) return null;
+    const bmp = await createImageBitmap(file);
+    const ratio = Math.min(1, maxW / bmp.width);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * ratio);
+    canvas.height = Math.round(bmp.height * ratio);
+    canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", quality);
+  }
+
+  function renderHistory(query = "") {
+    const listEl = document.querySelector("#reports-history-list");
+    if (!listEl) return;
+    const q = query.trim().toLowerCase();
+    const items = readReports().filter((r) =>
+      !q || [r.clientOrPlate, r.code, r.brand, r.engine, r.maintenanceType].join(" ").toLowerCase().includes(q)
+    );
+
+    if (!items.length) {
+      listEl.innerHTML = `<p style="opacity:.75;margin:0;">لا توجد تقارير محفوظة مطابقة.</p>`;
+      return;
+    }
+
+    listEl.innerHTML = items.map((r) => `
+      <article style="border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <strong>${escapeHtml(r.clientOrPlate)}</strong>
+          <small style="opacity:.75;">${escapeHtml(new Date(r.createdAt).toLocaleString("ar-DZ"))}</small>
+        </div>
+        <div style="margin-top:6px;font-size:.95em;">
+          الكود: <b>${escapeHtml(r.code || "-")}</b> | الماركة: ${escapeHtml(r.brand || "-")} | العداد: ${escapeHtml(r.mileageKm ? `${r.mileageKm} كم` : "-")}
+        </div>
+        ${r.summary ? `<p style="margin:6px 0 0;">${escapeHtml(r.summary)}</p>` : ""}
+        ${r.photoDataUrl ? `<img src="${r.photoDataUrl}" alt="صورة الطابلوه" style="margin-top:8px;max-width:220px;border-radius:8px;display:block;" />` : ""}
+        <div style="margin-top:10px;">
+          <button type="button" data-del-report="${escapeHtml(r.id)}">حذف</button>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  window.saveMergedReport = async function saveMergedReport(payload = {}) {
+    const fileInput = document.querySelector('input[type="file"]');
+    const photoDataUrl = await compressPhoto(fileInput?.files?.[0] || null);
+    const report = {
+      id: `RPT-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      clientOrPlate: (payload.clientOrPlate || "").trim() || "غير محدد",
+      vehicleStatus: payload.vehicleStatus || "",
+      mileageKm: payload.mileageKm || "",
+      maintenanceType: payload.maintenanceType || "",
+      brand: payload.brand || "",
+      engine: payload.engine || "",
+      code: payload.code || "",
+      severity: payload.severity || "",
+      summary: payload.summary || "",
+      nextStep: payload.nextStep || "",
+      photoDataUrl
+    };
+    const list = readReports();
+    list.unshift(report);
+    if (writeReports(list)) renderHistory(document.querySelector("#history-search")?.value || "");
+    return report;
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderHistory();
+
+    document.querySelector("#history-search")?.addEventListener("input", (e) => renderHistory(e.target.value));
+
+    document.querySelector("#reports-history-list")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-report]");
+      if (!btn) return;
+      writeReports(readReports().filter((r) => r.id !== btn.dataset.delReport));
+      renderHistory(document.querySelector("#history-search")?.value || "");
+    });
+
+    document.querySelector("#clear-history-btn")?.addEventListener("click", () => {
+      if (!confirm("مسح جميع التقارير المحفوظة محلياً؟")) return;
+      writeReports([]);
+      renderHistory();
+    });
+
+    document.querySelector("#export-history-json")?.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(readReports(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement("a"), {
+        href: url,
+        download: `tasks-app-reports-${new Date().toISOString().slice(0, 10)}.json`
+      });
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  });
+})();
 </script>
+
 
 </body>
 </html>
