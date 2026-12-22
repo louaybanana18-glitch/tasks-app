@@ -1219,6 +1219,35 @@ document.addEventListener("click", (e) => {
   }
 })();
 </script>
+<style>
+  @media print {
+    body { background: #ffffff !important; color: #0f172a !important; }
+    button, input, select, #import-history-btn, #export-history-btn, #clear-history-btn, #print-report-btn {
+      display: none !important;
+    }
+    #reports-history-section {
+      border: none !important;
+      box-shadow: none !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+  }
+</style>
+<script>
+(() => {
+  const exportBtn = document.querySelector("#export-history-btn");
+  if (!exportBtn || document.querySelector("#print-report-btn")) return;
+
+  const printBtn = document.createElement("button");
+  printBtn.type = "button";
+  printBtn.id = "print-report-btn";
+  printBtn.textContent = "طباعة / PDF";
+  printBtn.className = exportBtn.className;
+  printBtn.addEventListener("click", () => window.print());
+
+  exportBtn.insertAdjacentElement("afterend", printBtn);
+})();
+</script>
 
 </body>
 </html>
