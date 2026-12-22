@@ -1219,6 +1219,105 @@ document.addEventListener("click", (e) => {
   }
 })();
 </script>
+<script>
+(() => {
+  const STORAGE_KEY = "german_diag_reports_v1";
+
+  const readReports = () => {
+    try {
+      const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(d) ? d : [];
+    } catch { return []; }
+  };
+
+  const writeReports = (list) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 200)));
+    if (typeof updateCounter === "function") updateCounter();
+    if (typeof renderHistory === "function") renderHistory();
+    document.dispatchEvent(new CustomEvent("diag:history-updated"));
+  };
+
+  if (typeof window.saveMergedReport !== "function") {
+    window.saveMergedReport = (report) => {
+      const next = [{ id: "rpt_" + Date.now(), createdAt: new Date().toISOString(), ...(report || {}) }, ...readReports()];
+      writeReports(next);
+      return true;
+    };
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const t = (btn.textContent || "").trim();
+    if (!/إصدار|تقرير|دمج|حفظ/.test(t)) return;
+    if (/تصدير|استيراد|مسح/.test(t)) return;
+
+    setTimeout(() => {
+      if (readReports().length > 0) return;
+      const codeInput = document.querySelector('input[placeholder*="code" i], input[placeholder*="كود" i]');
+      const plateInput = document.querySelector('input[placeholder*="لوحة" i], input[placeholder*="VIN" i], input[placeholder*="عميل" i]');
+      window.saveMergedReport({
+        clientOrPlate: (plateInput?.value || "").trim() || "تقرير فحص",
+        code: (codeInput?.value || "").trim(),
+        summary: "تم التقاط التقرير محلياً"
+      });
+    }, 200);
+  });
+
+  const ensureImportAndCounter = () => {
+    const exportBtn =
+      document.querySelector("#export-history-btn") ||
+      Array.from(document.querySelectorAll("button")).find((b) => (b.textContent || "").includes("تصدير"));
+    if (!exportBtn) return;
+
+    const parent = exportBtn.parentElement;
+    if (!parent) return;
+
+    if (!parent.querySelector("#import-history-btn")) {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "application/json,.json";
+      input.style.display = "none";
+
+      const importBtn = document.createElement("button");
+      importBtn.type = "button";
+      importBtn.id = "import-history-btn";
+      importBtn.textContent = "استيراد JSON";
+      importBtn.className = exportBtn.className;
+
+      importBtn.addEventListener("click", () => input.click());
+      input.addEventListener("change", async (ev) => {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const incoming = Array.isArray(parsed) ? parsed : (parsed.reports || []);
+          if (!Array.isArray(incoming)) throw new Error("fmt");
+          const map = new Map();
+          [...incoming, ...readReports()].forEach((r, i) => {
+            const id = r?.id || `imp_${Date.now()}_${i}`;
+            if (!map.has(id)) map.set(id, { ...r, id });
+          });
+          writeReports(Array.from(map.values()));
+        } catch {
+          alert("ملف JSON غير صالح أو لا يطابق صيغة التقارير");
+        } finally {
+          input.value = "";
+        }
+      });
+
+      exportBtn.insertAdjacentElement("afterend", importBtn);
+      importBtn.insertAdjacentElement("afterend", input);
+    }
+
+    if (typeof updateCounter === "function") updateCounter();
+  };
+
+  const obs = new MutationObserver(ensureImportAndCounter);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  ensureImportAndCounter();
+})();
+</script>
 
   
 
