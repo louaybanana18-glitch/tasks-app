@@ -838,5 +838,112 @@
 
     renderRecords();
   </script>
+  <section id="german-obd-panel" style="margin:16px 0;padding:14px;border:1px solid #283652;border-radius:12px;background:#131c31;">
+  <h3 style="margin:0 0 10px;">قاعدة أكواد OBD2 الألمانية (JSON)</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+    <input id="obd-search-input" type="search" placeholder="ابحث بكود مثل P0299 أو 000665 أو EA888..." style="flex:1;min-width:200px;padding:10px;border-radius:8px;border:1px solid #283652;background:#0b1120;color:#f8fafc;" />
+    <select id="obd-brand-filter" style="padding:10px;border-radius:8px;border:1px solid #283652;background:#0b1120;color:#f8fafc;">
+      <option value="ALL">كل الفئات</option>
+      <option value="VAG">VAG</option>
+      <option value="BMW">BMW</option>
+      <option value="Mercedes">Mercedes</option>
+      <option value="Porsche">Porsche</option>
+    </select>
+  </div>
+  <div id="obd-results" style="display:grid;gap:10px;"></div>
+</section>
+
+<script>
+(() => {
+  const FALLBACK_OBD_CODES = [];
+  const SEVERITY_LABELS = {
+    high: { text: "عالية", color: "#ef4444" },
+    medium: { text: "متوسطة", color: "#f59e0b" },
+    low: { text: "منخفضة", color: "#10b981" }
+  };
+
+  let germanObdCodes = [...FALLBACK_OBD_CODES];
+
+  async function loadGermanObdDatabase() {
+    try {
+      const res = await fetch("./obd2-german-codes.json", { cache: "no-store" });
+      if (!res.ok) throw new Error("Failed to load JSON");
+      const data = await res.json();
+      if (Array.isArray(data.codes)) {
+        germanObdCodes = data.codes;
+      }
+    } catch (err) {
+      console.warn("استخدام قاعدة الأكواد الاحتياطية:", err);
+    }
+  }
+
+  function searchGermanObdCode(query, selectedBrand = "ALL") {
+    const normalized = (query || "").trim().toUpperCase().replace(/\s+/g, "");
+    return germanObdCodes.filter((item) => {
+      const brandMatch = selectedBrand === "ALL" || String(item.brand || "").toUpperCase() === selectedBrand.toUpperCase();
+      if (!normalized) return brandMatch;
+
+      const codeMatch = String(item.code || "").toUpperCase().includes(normalized);
+      const aliasMatch = (item.aliases || []).some((a) => String(a).toUpperCase().includes(normalized));
+      const titleMatch = String(item.title || "").toUpperCase().includes(normalized);
+      const engineMatch = (item.common_engines || []).some((e) => String(e).toUpperCase().includes(normalized));
+
+      return brandMatch && (codeMatch || aliasMatch || titleMatch || engineMatch);
+    });
+  }
+
+  function renderGermanObdResults(items) {
+    const container = document.getElementById("obd-results");
+    if (!container) return;
+
+    if (!items.length) {
+      container.innerHTML = `<div style="padding:12px;border-radius:8px;background:#1c2942;color:#94a3b8;">لا توجد نتائج مطابقة في قاعدة البيانات.</div>`;
+      return;
+    }
+
+    container.innerHTML = items.map((item) => {
+      const sev = SEVERITY_LABELS[item.severity] || { text: item.severity || "غير محدد", color: "#3b82f6" };
+      const checks = (item.logic_checks || []).map((c) => `<li>${c}</li>`).join("");
+      const causes = (item.likely_causes || []).map((c) => `<li>${c}</li>`).join("");
+      const engines = (item.common_engines || []).join("، ");
+
+      return `
+        <article style="padding:12px;border-radius:10px;background:#1c2942;border-right:4px solid ${sev.color};">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong>${item.code} — ${item.brand}</strong>
+            <span style="color:${sev.color};font-weight:700;">الخطورة: ${sev.text}</span>
+          </div>
+          <div style="margin:6px 0;font-weight:600;">${item.title}</div>
+          <div style="font-size:0.9em;color:#94a3b8;">المحركات: ${engines || "عام"}</div>
+          ${checks ? `<div style="margin-top:8px;"><strong>فحص التتابع المنطقي:</strong><ul style="margin:4px 0 0;padding-right:18px;">${checks}</ul></div>` : ""}
+          ${causes ? `<div style="margin-top:6px;"><strong>أسباب محتملة:</strong><ul style="margin:4px 0 0;padding-right:18px;">${causes}</ul></div>` : ""}
+        </article>
+      `;
+    }).join("");
+  }
+
+  function triggerObdSearch() {
+    const q = document.getElementById("obd-search-input")?.value || "";
+    const brand = document.getElementById("obd-brand-filter")?.value || "ALL";
+    renderGermanObdResults(searchGermanObdCode(q, brand));
+  }
+
+  async function initGermanObdPanel() {
+    await loadGermanObdDatabase();
+    const searchEl = document.getElementById("obd-search-input");
+    const brandEl = document.getElementById("obd-brand-filter");
+    searchEl?.addEventListener("input", triggerObdSearch);
+    brandEl?.addEventListener("change", triggerObdSearch);
+    triggerObdSearch();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initGermanObdPanel);
+  } else {
+    initGermanObdPanel();
+  }
+})();
+</script>
+
 </body>
 </html>
